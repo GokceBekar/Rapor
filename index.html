@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F0E6DB">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<title>Saha Raporu</title>
+<style>
+  :root{
+    --bg:#FAF6F1; --card:#FFFFFF; --ink:#4A3F36; --muted:#8A7B6E;
+    --line:#EBE1D6; --soft:#F6EFE7; --primary:#A5825F; --primary-soft:#F0E6DB;
+    --err:#C8695F; --err-soft:#FBEDEA; --radius:20px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  .wrap{max-width:680px;margin:0 auto;padding:20px 16px 40px}
+  header{display:flex;align-items:center;gap:12px;margin:6px 4px 18px}
+  .logo{width:44px;height:44px;border-radius:14px;background:var(--primary-soft);display:grid;place-items:center;font-size:22px}
+  h1{font-size:25px;margin:0;font-weight:650}
+  header small{display:block;color:var(--muted);font-size:15px}
+  .card{background:var(--card);border-radius:var(--radius);padding:18px;margin-bottom:14px;box-shadow:0 2px 12px rgba(90,70,50,.07)}
+  label.t{display:block;font-weight:600;margin-bottom:4px}
+  .hint{color:var(--muted);font-size:15px;margin:0 0 10px}
+  input[type=text],select,textarea{
+    width:100%;font:inherit;color:var(--ink);background:var(--soft);
+    border:2px solid transparent;border-radius:14px;padding:13px 14px;outline:none;appearance:none;-webkit-appearance:none
+  }
+  select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%238A7B6E' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;background-position:right 16px center;padding-right:40px}
+  input:focus,select:focus,textarea:focus{border-color:var(--primary);background:#fff}
+  textarea{min-height:110px;resize:vertical}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .grid3 label{font-size:15px;color:var(--muted);display:block;margin:0 0 4px 4px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .photo{aspect-ratio:4/3;border-radius:18px;background:var(--soft);border:2px dashed #D9C6B2;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+    color:var(--muted);font-size:16px;cursor:pointer;overflow:hidden;position:relative;padding:0;font-family:inherit;width:100%}
+  .photo .ic{font-size:40px;line-height:1;font-weight:300}
+  .photo img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+  .photo.filled{border-style:solid;border-color:transparent}
+  .photo .re{position:absolute;right:8px;bottom:8px;background:rgba(255,255,255,.92);color:var(--ink);
+    border-radius:999px;padding:6px 12px;font-size:14px}
+  .err{border-color:var(--err)!important;background:var(--err-soft)!important}
+  .msg{color:var(--err);font-size:15px;margin:6px 4px 0;display:none}
+  .msg.on{display:block}
+  .btn{width:100%;border:0;border-radius:18px;padding:16px;font:inherit;font-weight:650;font-size:19px;
+    background:var(--primary);color:#fff;cursor:pointer}
+  .btn:disabled{opacity:.6}
+  .btn.ghost{background:var(--primary-soft);color:var(--primary)}
+  /* bottom sheet + modal */
+  .overlay{position:fixed;inset:0;background:rgba(60,45,30,.35);display:none;z-index:10}
+  .overlay.on{display:block}
+  .sheet{position:fixed;left:0;right:0;bottom:0;background:#fff;border-radius:26px 26px 0 0;padding:18px 16px 24px;
+    max-width:680px;margin:0 auto;z-index:11;display:none}
+  .sheet.on{display:block}
+  .sheet .btn{margin-top:10px}
+  .modal{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(88vw,380px);background:#fff;
+    border-radius:26px;padding:26px 22px;text-align:center;z-index:12;display:none}
+  .modal.on{display:block}
+  .modal .big{font-size:42px}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#4A3F36;color:#fff;border-radius:999px;
+    padding:11px 18px;font-size:16px;z-index:20;display:none;max-width:90vw;text-align:center}
+  .toast.on{display:block}
+  /* offscreen report sheet used for the PDF */
+  #sheet{position:fixed;left:-10000px;top:0;width:794px;background:#fff;color:#3b322b;padding:48px;font-family:system-ui,"Segoe UI",Roboto,sans-serif}
+  #sheet h2{margin:0 0 4px;font-size:26px}
+  #sheet .date{color:#8A7B6E;font-size:14px;margin-bottom:22px}
+  #sheet .row{display:flex;gap:12px;margin-bottom:12px;font-size:16px}
+  #sheet .row b{width:150px;flex:none;color:#A5825F}
+  #sheet .box{background:#F6EFE7;border-radius:16px;padding:14px 16px;margin:6px 0 18px;white-space:pre-wrap;font-size:16px;min-height:50px}
+  #sheet .imgs{display:flex;gap:16px;margin-top:8px}
+  #sheet .imgs div{flex:1}
+  #sheet .imgs img{width:100%;height:280px;object-fit:contain;background:#F6EFE7;border-radius:16px;display:block}
+  #sheet .imgs span{display:block;font-size:13px;color:#8A7B6E;margin-bottom:6px}
+  @media (max-width:560px){.grid3{grid-template-columns:1fr}}
+  .modal{max-height:90vh;overflow:auto}
+  .modal .btn{margin-top:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div><h1>Saha Raporu</h1><small>Yeni rapor</small></div>
+  </header>
+
+  <form id="form" novalidate>
+    <div class="card">
+      <label class="t" for="title">Başlık</label>
+      <p class="hint">(Arazinin başlığı, kısaca konumu, parsel bilgileri yazılabilir)</p>
+      <input type="text" id="title" autocomplete="off">
+      <div class="msg" id="m-title">Lütfen başlık yazın.</div>
+    </div>
+
+    <div class="card">
+      <div class="grid3">
+        <div><label for="s1">Seçim 1</label><select id="s1"><option value="">Seçiniz</option><option>x</option><option>y</option><option>z</option></select></div>
+        <div><label for="s2">Seçim 2</label><select id="s2"><option value="">Seçiniz</option><option>x</option><option>y</option><option>z</option></select></div>
+        <div><label for="s3">Seçim 3</label><select id="s3"><option value="">Seçiniz</option><option>x</option><option>y</option><option>z</option></select></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <label class="t" for="note">Ek not</label>
+      <p class="hint">İsteğe bağlı</p>
+      <textarea id="note"></textarea>
+    </div>
+
+    <div class="card">
+      <label class="t">Fotoğraflar</label>
+      <p class="hint">Her iki fotoğraf da zorunludur. Kutuya dokunun.</p>
+      <div class="grid2">
+        <button type="button" class="photo" id="p0"><span class="ic">+</span>Fotoğraf 1</button>
+        <button type="button" class="photo" id="p1"><span class="ic">+</span>Fotoğraf 2</button>
+      </div>
+      <div class="msg" id="m-photo">Lütfen iki fotoğrafı da ekleyin.</div>
+    </div>
+
+    <button type="submit" class="btn" id="save">Kaydet</button>
+  </form>
+</div>
+
+<input type="file" id="cam" accept="image/*" capture="environment" hidden>
+<input type="file" id="gal" accept="image/*" hidden>
+
+<div class="overlay" id="ov"></div>
+<div class="sheet" id="pick">
+  <button class="btn" id="b-cam">Kamera</button>
+  <button class="btn ghost" id="b-gal">Galeriden seç</button>
+  <button class="btn ghost" id="b-cancel">İptal</button>
+</div>
+<div class="modal" id="done">
+  <h2 style="margin:0 0 6px">Kaydedildi</h2>
+  <p class="hint" style="margin-bottom:6px">Dosyaları tek tek kaydetmek için aşağıdaki düğmelere dokunun.</p>
+  <div id="files"></div>
+  <button class="btn" id="again" style="margin-top:18px">Yeni rapor</button>
+</div>
+<div class="toast" id="toast"></div>
+<div id="sheet"></div>
+
+<script src="html2canvas.min.js"></script>
+<script src="jspdf.umd.min.js"></script>
+<script src="xlsx.full.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
